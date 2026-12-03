@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Minty Mobiles — Owner View</title>
+  <link rel="icon" href="/images/logo.png">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 72px;
+    }
+    .hidden { display: none !important; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(15, 23, 42, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .badge {
+      display: inline-block; font-size: 0.72rem; font-weight: 700;
+      padding: 3px 8px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16); color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-label { font-size: 0.76rem; color: var(--muted); }
+    .stat-val { font-size: 1.18rem; font-weight: 800; margin-top: 2px; }
+    .green { color: #34d399; }
+    .amber { color: #fbbf24; }
+    .red { color: #f87171; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .inp {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0f172a;
+      color: var(--text); font-size: 0.95rem;
+    }
+    .btn {
+      padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: #334155; color: var(--text); font-weight: 600; cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .btn-primary { background: var(--accent); color: #022c22; border-color: var(--accent); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    .list-item {
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+      background: var(--card); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+    }
+    .nav-tab {
+      background: transparent; border: none; color: var(--muted);
+      padding: 11px 4px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .nav-tab.active { color: #34d399; border-top: 2px solid #34d399; }
+    .auth-box { max-width: 380px; margin: 48px auto; }
+    .pill-filter { display: flex; gap: 6px; margin: 10px 0; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <div id="ownerAuth" class="container auth-box hidden">
+    <div class="card">
+      <div class="brand" style="margin-bottom:14px;">
+        <img src="/images/logo.png" alt="Logo">
+        <div>
+          <div style="font-weight:800;font-size:1.08rem;" id="loginShopName">Minty Mobiles</div>
+          <div class="muted">Owner View-Only Access</div>
+        </div>
+      </div>
+      <label class="muted" style="display:block;margin-bottom:6px;">Enter Owner PIN / Password</label>
+      <input id="ownerSecret" type="password" class="inp" placeholder="PIN or password" onkeydown="if(event.key==='Enter')ownerLogin()">
+      <button class="btn btn-primary" style="width:100%;margin-top:12px;" onclick="ownerLogin()">View Shop Data</button>
+      <div id="ownerLoginErr" class="red" style="font-size:0.84rem;margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- MAIN OWNER VIEW -->
+  <div id="ownerApp" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <img src="/images/logo.png" alt="Logo">
+        <div>
+          <div style="font-weight:800;font-size:0.98rem;" id="hdrShopName">Minty Mobiles</div>
+          <span class="badge">LIVE · VIEW ONLY</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" onclick="refreshAll()">Refresh</button>
+        <button class="btn btn-sm" onclick="ownerLogout()">Lock</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- TAB: SUMMARY -->
+      <section id="tab-home">
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="card" style="margin:0;">
+            <div class="stat-label">In Stock Phones</div>
+            <div class="stat-val" id="stInStock">—</div>
+            <div class="muted" id="stInStockVal">—</div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div class="stat-label">With Dealer Partner</div>
+            <div class="stat-val amber" id="stDealer">—</div>
+            <div class="muted" id="stIncomplete">—</div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div class="stat-label">Amount to Receive</div>
+            <div class="stat-val green" id="stReceive">—</div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div class="stat-label">Amount to Pay</div>
+            <div class="stat-val red" id="stPay">—</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:8px;">Today at Shop</div>
+          <div class="grid-2">
+            <div><div class="stat-label">Deals Today</div><div class="stat-val" id="stTodayDeals">—</div></div>
+            <div><div class="stat-label">Cash In / Out</div><div class="stat-val" style="font-size:0.98rem;" id="stTodayCash">—</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:6px;">Top Pending Balances</div>
+          <div id="topBalancesList" class="muted">Loading...</div>
+        </div>
+      </section>
+
+      <!-- TAB: STOCK -->
+      <section id="tab-stock" class="hidden">
+        <div class="card">
+          <input id="stockSearchInp" class="inp" placeholder="Search IMEI, last 4–6 digits, brand, model..." oninput="debouncedStockSearch()">
+          <div class="pill-filter">
+            <button class="btn btn-sm btn-primary" data-st="In Stock" onclick="setStockStatus('In Stock', this)">In Stock</button>
+            <button class="btn btn-sm" data-st="With Dealer Partner" onclick="setStockStatus('With Dealer Partner', this)">With Dealer</button>
+            <button class="btn btn-sm" data-st="Sold" onclick="setStockStatus('Sold', this)">Sold</button>
+            <button class="btn btn-sm" data-st="ALL" onclick="setStockStatus('ALL', this)">All</button>
+          </div>
+        </div>
+        <div class="card" id="stockListBox">Loading stock...</div>
+      </section>
+
+      <!-- TAB: BALANCES -->
+      <section id="tab-balances" class="hidden">
+        <div class="card">
+          <input id="peopleSearchInp" class="inp" placeholder="Search Customer, Vendor, Dealer..." oninput="renderBalances()">
+        </div>
+        <div class="card" id="balancesListBox">Loading balances...</div>
+      </section>
+
+      <!-- TAB: DEALS -->
+      <section id="tab-deals" class="hidden">
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:6px;">Recent Deals &amp; Bills</div>
+          <div id="recentDealsBox" class="muted">Loading...</div>
+        </div>
+      </section>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-tab active" onclick="switchTab('tab-home', this)">Summary</button>
+      <button class="nav-tab" onclick="switchTab('tab-stock', this)">Stock</button>
+      <button class="nav-tab" onclick="switchTab('tab-balances', this)">Balances</button>
+      <button class="nav-tab" onclick="switchTab('tab-deals', this)">Recent</button>
+    </nav>
+  </div>
+
+  <script>
+    let stockFilter = 'In Stock';
+    let stockTimer = null;
+    let cachedContacts = [];
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function inr(paise) {
+      const n = Math.round(Number(paise || 0) / 100);
+      return '₹' + n.toLocaleString('en-IN');
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
+      const data = await res.json();
+      if (!res.ok) {
+        if (res.status === 401) showLogin();
+        throw new Error(data.error || 'Request failed');
+      }
+      return data;
+    }
+
+    function showLogin() {
+      document.getElementById('ownerAuth').classList.remove('hidden');
+      document.getElementById('ownerApp').classList.add('hidden');
+      setTimeout(() => document.getElementById('ownerSecret')?.focus(), 50);
+    }
+
+    function showApp() {
+      document.getElementById('ownerAuth').classList.add('hidden');
+      document.getElementById('ownerApp').classList.remove('hidden');
+      refreshAll();
+    }
+
+    window.ownerLogin = async function () {
+      const secret = document.getElementById('ownerSecret').value;
+      const err = document.getElementById('ownerLoginErr');
+      err.textContent = '';
+      try {
+        await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ secret }) });
+        document.getElementById('ownerSecret').value = '';
+        showApp();
+      } catch (e) {
+        err.textContent = e.message;
+      }
+    };
+
+    window.ownerLogout = async function () {
+      await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+      showLogin();
+    };
+
+    window.switchTab = function (tabId, btn) {
+      ['tab-home', 'tab-stock', 'tab-balances', 'tab-deals'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== tabId);
+      });
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    };
+
+    window.setStockStatus = function (st, btn) {
+      stockFilter = st;
+      document.querySelectorAll('.pill-filter .btn').forEach(b => b.classList.remove('btn-primary'));
+      if (btn) btn.classList.add('btn-primary');
+      loadStock();
+    };
+
+    window.debouncedStockSearch = function () {
+      clearTimeout(stockTimer);
+      stockTimer = setTimeout(loadStock, 220);
+    };
+
+    async function loadHome() {
+      const d = await api('/api/dashboard/home');
+      document.getElementById('stInStock').textContent = d.stock.in_stock_count;
+      document.getElementById('stInStockVal').textContent = 'Cost: ' + inr(d.stock.in_stock_cost_paise);
+      document.getElementById('stDealer').textContent = d.stock.with_dealer_count;
+      document.getElementById('stIncomplete').textContent = `Incomplete: ${d.stock.incomplete_count}`;
+      document.getElementById('stReceive').textContent = inr(d.financials.amount_to_receive_paise);
+      document.getElementById('stPay').textContent = inr(d.financials.amount_to_pay_paise);
+      document.getElementById('stTodayDeals').textContent = d.today.deals_count;
+      document.getElementById('stTodayCash').textContent = `${inr(d.today.cash_in_paise)} / ${inr(d.today.cash_out_paise)}`;
+
+      const topEl = document.getElementById('topBalancesList');
+      topEl.innerHTML = d.top_balances.length === 0
+        ? '<div class="muted">All settled!</div>'
+        : d.top_balances.map(b => `
+          <div class="list-item">
+            <div><strong>${esc(b.name)}</strong><div class="muted">${esc((b.roles || []).join(', '))}</div></div>
+            <div style="text-align:right;">
+              ${b.amount_to_receive_paise > 0 ? `<div class="green">Receive ${inr(b.amount_to_receive_paise)}</div>` : ''}
+              ${b.amount_to_pay_paise > 0 ? `<div class="red">Pay ${inr(b.amount_to_pay_paise)}</div>` : ''}
+            </div>
+          </div>
+        `).join('');
+
+      const dealsEl = document.getElementById('recentDealsBox');
+      dealsEl.innerHTML = d.recent_activity.length === 0
+        ? '<div class="muted">No deals yet.</div>'
+        : d.recent_activity.map(t => `
+          <div class="list-item">
+            <div>
+              <strong>${esc(t.transaction_reference)}</strong> · ${esc(t.transaction_type)}
+              <div class="muted">${esc(t.contact_name || 'Walk-in')} · ${esc(String(t.transaction_date).slice(0, 10))}</div>
+            </div>
+            <div style="text-align:right;font-weight:700;">
+              ${t.status === 'cancelled' ? '<span class="red">CANCELLED</span>' : inr((t.totals && (t.totals.out_total_paise || t.totals.in_total_paise)) || 0)}
+            </div>
+          </div>
+        `).join('');
+    }
+
+    async function loadStock() {
+      const q = encodeURIComponent(document.getElementById('stockSearchInp').value.trim());
+      const st = encodeURIComponent(stockFilter);
+      const data = await api(`/api/devices?status=${st}&q=${q}&limit=60`);
+      const box = document.getElementById('stockListBox');
+      if (!data.devices.length) {
+        box.innerHTML = '<div class="muted">No matching phones found.</div>';
+        return;
+      }
+      box.innerHTML = data.devices.map(p => `
+        <div class="list-item">
+          <div>
+            <strong>${esc([p.brand, p.model, p.storage].filter(Boolean).join(' ') || p.internal_code)}</strong>
+            <div class="muted">IMEI: ${esc(p.imei_1 || p.internal_code)} · ${esc(p.current_status)}</div>
+            ${p.current_holder_name ? `<div class="muted">Holder: ${esc(p.current_holder_name)}</div>` : ''}
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700;">${p.expected_price_paise ? inr(p.expected_price_paise) : '—'}</div>
+            <div class="muted">Cost: ${p.purchase_cost_paise ? inr(p.purchase_cost_paise) : '—'}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadBalances() {
+      const data = await api('/api/contacts?only_pending=true&sort=outstanding');
+      cachedContacts = data.contacts || [];
+      renderBalances();
+    }
+
+    window.renderBalances = function () {
+      const q = document.getElementById('peopleSearchInp').value.trim().toLowerCase();
+      const filtered = cachedContacts.filter(c =>
+        !q || c.name.toLowerCase().includes(q) || (c.phone_number && c.phone_number.includes(q))
+      );
+      const box = document.getElementById('balancesListBox');
+      if (!filtered.length) {
+        box.innerHTML = '<div class="muted">No pending balances.</div>';
+        return;
+      }
+      box.innerHTML = filtered.map(c => `
+        <div class="list-item">
+          <div>
+            <strong>${esc(c.name)}</strong>
+            <div class="muted">${esc((c.roles || []).join(', '))}${c.phone_number ? ' · ' + esc(c.phone_number) : ''}</div>
+            ${c.phones_with_dealer > 0 ? `<div class="amber" style="font-size:0.78rem;">${c.phones_with_dealer} phone(s) with dealer</div>` : ''}
+          </div>
+          <div style="text-align:right;font-weight:700;">
+            ${c.amount_to_receive_paise > 0 ? `<div class="green">Receive ${inr(c.amount_to_receive_paise)}</div>` : ''}
+            ${c.amount_to_pay_paise > 0 ? `<div class="red">Pay ${inr(c.amount_to_pay_paise)}</div>` : ''}
+          </div>
+        </div>
+      `).join('');
+    };
+
+    window.refreshAll = function () {
+      loadHome().catch(() => {});
+      loadStock().catch(() => {});
+      loadBalances().catch(() => {});
+    };
+
+    (async function boot() {
+      try {
+        const st = await fetch('/api/auth/status').then(r => r.json());
+        document.getElementById('loginShopName').textContent = st.shop_name || 'Minty Mobiles';
+        document.getElementById('hdrShopName').textContent = st.shop_name || 'Minty Mobiles';
+        if (st.authenticated) showApp();
+        else showLogin();
+      } catch {
+        showLogin();
+      }
+    })();
+  </script>
+</body>
+</html>

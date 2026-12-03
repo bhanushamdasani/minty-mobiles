@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Minty Mobiles · Wireless Scanner</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-row img {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+    }
+
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #334155;
+    }
+
+    .conn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+
+    .conn-pill.online .conn-dot {
+      background: var(--accent);
+    }
+
+    .conn-pill.offline .conn-dot {
+      background: var(--danger);
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #022c22;
+      border-color: var(--accent);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    .main-wrap {
+      flex: 1;
+      padding: 12px 14px 86px;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .session-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      margin-bottom: 10px;
+    }
+
+    .session-banner.idle {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+
+    .camera-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+    }
+
+    .camera-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .scan-box {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 24%;
+      bottom: 24%;
+      border: 2px solid rgba(16, 185, 129, 0.9);
+      border-radius: 10px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+
+    .cam-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .result-banner {
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-top: 10px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .result-banner.accepted {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--accent);
+      color: #a7f3d0;
+    }
+
+    .result-banner.duplicate {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--warn);
+      color: #fde68a;
+    }
+
+    .result-banner.invalid {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    .input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tips-bar {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px;
+      z-index: 30;
+    }
+
+    .bottom-nav button {
+      min-height: 50px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.78rem;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .bottom-nav button.active {
+      color: var(--accent);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .bottom-nav button.scan-prominent {
+      background: var(--accent);
+      color: #022c22;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .list-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand-row">
+      <img src="/images/logo.png" alt="Minty">
+      <div>
+        <div style="font-weight:800;font-size:0.95rem;" id="hdrScannerName">Minty Scanner</div>
+        <div class="conn-pill offline" id="connPill"><span class="conn-dot"></span><span
+            id="connLabel">Connecting...</span></div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn btn-sm" id="btnModeSwitch" onclick="toggleAppMode()">Standalone</button>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- PAIRING VIEW -->
+    <section id="viewPair" class="card hidden">
+      <h2 style="margin:0 0 6px;">Pair Work Smartphone</h2>
+      <p class="muted" style="margin:0 0 12px;">Enter a name for this phone and confirm pairing with your Minty Mobiles
+        desktop.</p>
+      <label class="muted" for="pairDeviceName">Phone Name</label>
+      <input id="pairDeviceName" class="input" value="Office Phone" style="margin:6px 0 10px;">
+      <label class="muted" for="pairTokenInput">One-Time Pair Code (auto-filled from QR)</label>
+      <input id="pairTokenInput" class="input mono" placeholder="Paste pair token if not opened via QR"
+        style="margin:6px 0 12px;">
+      <button class="btn btn-primary" style="width:100%;" onclick="completePairing()">Pair This Phone</button>
+      <p id="pairError" class="muted" style="color:#fca5a5;margin-top:8px;"></p>
+    </section>
+
+    <!-- REMOTE SCANNER VIEW -->
+    <section id="viewRemote" class="hidden">
+      <div id="tipsBanner" class="tips-bar hidden">
+        <div>
+          <strong>*#06# Scan Tips:</strong> Set screen to max brightness, tilt slightly to avoid glare, hold 15–20 cm
+          away inside the green box.
+        </div>
+        <button class="btn btn-sm" onclick="dismissTips()">OK</button>
+      </div>
+
+      <div id="sessionBanner" class="session-banner idle">
+        <div>
+          <div style="font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;color:#cbd5e1;"
+            id="sessTypeLabel">Instant Lookup Mode</div>
+          <div style="font-weight:800;font-size:0.98rem;" id="sessTitleLabel">Scan any IMEI to view on desktop</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:1.2rem;font-weight:900;" id="scanCounter">0</div>
+          <div style="font-size:0.7rem;color:#cbd5e1;">SCANS</div>
+        </div>
+      </div>
+
+      <div class="camera-stage">
+        <video id="remoteVideo" playsinline muted></video>
+        <div class="scan-box"></div>
+      </div>
+
+      <div class="cam-controls">
+        <button class="btn" id="btnToggleCam" onclick="toggleCamera()">Start Camera</button>
+        <button class="btn" onclick="toggleTorch()">Torch</button>
+        <button class="btn" onclick="switchCamera()">Flip Cam</button>
+      </div>
+
+      <div id="lastResultBox" class="result-banner">
+        Ready to scan. Point at *#06# Code 128 barcode or use manual entry below.
+      </div>
+
+      <div id="offlineQueueCard" class="card hidden" style="margin-top:10px;border-color:var(--warn);">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <strong style="color:#fde68a;">Pending Offline Queue (<span id="pendingQueueCount">0</span>)</strong>
+            <div class="muted">Pending — not confirmed by server yet</div>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="flushOfflineQueue()">Sync Now</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:10px;">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+          <span style="font-weight:700;">Manual / Paste IMEI Fallback</span>
+          <button class="btn btn-sm" onclick="pasteExtractImei()">Paste &amp; Extract</button>
+        </div>
+        <div class="row">
+          <input id="manualImeiInput" class="input mono" inputmode="numeric" maxlength="15"
+            placeholder="15-digit IMEI..." oninput="validateManualPreview()">
+          <button class="btn btn-primary" onclick="submitManualImei()">Send</button>
+        </div>
+        <div id="manualImeiStatus" class="muted" style="margin-top:6px;">Enter 15 digits (Luhn checked live)</div>
+      </div>
+    </section>
+
+    <!-- STANDALONE MODE -->
+    <section id="viewStandalone" class="hidden">
+      <div id="saAuthCard" class="card hidden">
+        <h3 style="margin:0 0 8px;">Owner Unlock (Standalone Mode)</h3>
+        <p class="muted" style="margin:0 0 10px;">Enter your owner PIN or password to manage stock, Dealer Partners
+          &amp; payments directly on this phone.</p>
+        <input id="saPinInput" type="password" class="input" placeholder="Owner PIN / Password"
+          style="margin-bottom:10px;">
+        <button class="btn btn-primary" style="width:100%;" onclick="loginStandalone()">Unlock Standalone</button>
+        <p id="saAuthErr" class="muted" style="color:#fca5a5;"></p>
+      </div>
+
+      <div id="saWorkspace" class="hidden">
+        <!-- SA: HOME -->
+        <div id="saTabHome">
+          <div class="card">
+            <div style="font-weight:800;margin-bottom:8px;">Shop Overview</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div style="background:var(--surface-2);padding:10px;border-radius:10px;">
+                <div class="muted">In Stock</div>
+                <div id="saKpiStock" style="font-size:1.25rem;font-weight:900;">0</div>
+              </div>
+              <div style="background:var(--surface-2);padding:10px;border-radius:10px;">
+                <div class="muted">With Dealer Partner</div>
+                <div id="saKpiDealers" style="font-size:1.25rem;font-weight:900;">0</div>
+              </div>
+              <div style="background:var(--surface-2);padding:10px;border-radius:10px;">
+                <div class="muted">Amount to Receive</div>
+                <div id="saKpiRec" style="font-size:1.05rem;font-weight:800;color:#34d399;">₹0</div>
+              </div>
+              <div style="background:var(--surface-2);padding:10px;border-radius:10px;">
+                <div class="muted">Amount to Pay</div>
+                <div id="saKpiPay" style="font-size:1.05rem;font-weight:800;color:#fbbf24;">₹0</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div style="font-weight:800;margin-bottom:8px;">Quick Actions</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button class="btn btn-primary" onclick="showSaTab('saTabScan')">+ Add Stock</button>
+              <button class="btn" onclick="showSaTab('saTabSearch')">Search IMEI</button>
+              <button class="btn" onclick="showSaTab('saTabPeople')">People &amp; Pay</button>
+              <button class="btn" onclick="toggleAppMode()">Remote Scanner</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SA: SCAN / ADD STOCK -->
+        <div id="saTabScan" class="hidden">
+          <div class="card">
+            <h3 style="margin:0 0 10px;">Add Stock (Optional Fields)</h3>
+            <div class="row" style="margin-bottom:8px;">
+              <input id="saAddImei1" class="input mono" inputmode="numeric" maxlength="15"
+                placeholder="IMEI 1 (optional)">
+              <button class="btn" onclick="fillSaImeiFromCamera()">Scan</button>
+            </div>
+            <input id="saAddBrand" class="input" placeholder="Brand (optional)" style="margin-bottom:8px;">
+            <input id="saAddModel" class="input" placeholder="Model (optional)" style="margin-bottom:8px;">
+            <div class="row" style="margin-bottom:8px;">
+              <input id="saAddStorage" class="input" placeholder="Storage">
+              <input id="saAddColor" class="input" placeholder="Colour">
+            </div>
+            <select id="saAddVendor" class="input" style="margin-bottom:8px;"></select>
+            <div class="row" style="margin-bottom:8px;">
+              <input id="saAddCost" type="number" class="input" placeholder="Cost (₹)">
+              <input id="saAddPaid" type="number" class="input" placeholder="Paid Now (₹)" value="0">
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="submitSaAddStock()">Save Phone to
+              Register</button>
+            <div id="saAddMsg" class="muted" style="margin-top:8px;"></div>
+          </div>
+        </div>
+
+        <!-- SA: PEOPLE (CUSTOMERS, VENDORS, DEALER PARTNERS) & PAYMENT -->
+        <div id="saTabPeople" class="hidden">
+          <div class="card">
+            <div style="display:flex;gap:6px;margin-bottom:8px;overflow:auto;">
+              <button class="btn btn-sm btn-primary" onclick="filterSaPeople('ALL',this)">All</button>
+              <button class="btn btn-sm" onclick="filterSaPeople('Customer',this)">Customers</button>
+              <button class="btn btn-sm" onclick="filterSaPeople('Vendor',this)">Vendors</button>
+              <button class="btn btn-sm" onclick="filterSaPeople('Dealer Partner',this)">Dealer Partners</button>
+            </div>
+            <div id="saPeopleList"></div>
+          </div>
+          <div class="card">
+            <h3 style="margin:0 0 8px;">Quick Payment</h3>
+            <select id="saPayContact" class="input" style="margin-bottom:8px;"></select>
+            <select id="saPayType" class="input" style="margin-bottom:8px;">
+              <option value="Receive Payment">Receive Payment (Money In)</option>
+              <option value="Make Payment">Make Payment (Money Out)</option>
+            </select>
+            <div class="row" style="margin-bottom:8px;">
+              <input id="saPayAmount" type="number" class="input" placeholder="Amount (₹)">
+              <select id="saPayMode" class="input">
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Bank">Bank</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="submitSaPayment()">Record Payment</button>
+            <div id="saPayMsg" class="muted" style="margin-top:8px;"></div>
+          </div>
+        </div>
+
+        <!-- SA: SEARCH -->
+        <div id="saTabSearch" class="hidden">
+          <div class="card">
+            <div class="row" style="margin-bottom:10px;">
+              <input id="saSearchQ" class="input" placeholder="IMEI, last 4–6 digits, model, contact..."
+                oninput="runSaSearch()">
+              <button class="btn" onclick="runSaSearch()">Go</button>
+            </div>
+            <div id="saSearchResults"></div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="bottom-nav">
+        <button id="navSaHome" class="active" onclick="showSaTab('saTabHome')">Home</button>
+        <button id="navSaScan" class="scan-prominent" onclick="showSaTab('saTabScan')">Scan</button>
+        <button id="navSaPeople" onclick="showSaTab('saTabPeople')">People</button>
+        <button id="navSaSearch" onclick="showSaTab('saTabSearch')">Search</button>
+      </nav>
+    </section>
+  </main>
+
+  <script src="/vendor/zxing.min.js"></script>
+  <script src="/js/imei-client.js"></script>
+  <script src="/js/scanner-app.js"></script>
+</body>
+
+</html>

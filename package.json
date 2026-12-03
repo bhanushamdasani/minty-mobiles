@@ -1,0 +1,29 @@
+{
+  "name": "minty-mobiles",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.js",
+  "scripts": {
+    "test": "node tests/integration_v5.js",
+    "build": "electron-packager . \"Minty Mobiles\" --platform=win32 --arch=x64 --out=release --overwrite --icon=logo.ico --ignore=\"^/release|^/backups|^/certs|^/scratch|^/tests|^/minty_mobiles\\.db|^/electron_.*\\.log|^/server\\.js\\.bak|^/\\.git\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@zxing/library": "^0.23.0",
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.0.3",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "node-forge": "^1.4.4",
+    "qrcode-generator": "^2.0.4",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "electron": "^44.7.2",
+    "electron-builder": "^26.15.3",
+    "electron-packager": "^17.1.2"
+  }
+}

@@ -1,0 +1,15 @@
+node_modules/
+release/
+backups/
+certs/
+engine/
+scratch/
+minty_mobiles.db
+minty_mobiles.db-shm
+minty_mobiles.db-wal
+*.log
+electron_log.txt
+*.exe
+server.js.bak
+.DS_Store
+Thumbs.db

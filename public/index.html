@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minty Mobiles — Smartphone Inventory &amp; Trading Register</title>
+  <link rel="icon" href="/images/logo.png">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="manifest" href="/manifest.json">
+</head>
+<body>
+  <!-- AUTH GATE -->
+  <div id="authGate" class="auth-screen">
+    <div class="auth-card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <img src="/images/logo.png" alt="Minty" style="width:40px;height:40px;border-radius:10px;">
+        <div>
+          <div style="font-weight:800;font-size:1.15rem;" id="authShopTitle">Minty Mobiles</div>
+          <div class="muted" style="font-size:0.8rem;" id="authSubtitle">Owner Access</div>
+        </div>
+      </div>
+
+      <div id="authSetupPane" class="hidden">
+        <p class="muted">Create your single-owner PIN or password to protect stock, contacts, and financial ledger.</p>
+        <label class="lbl">Login Type</label>
+        <select id="setupAuthMode" class="inp" style="margin-bottom:10px;">
+          <option value="PIN">PIN (4–8 digits)</option>
+          <option value="PASSWORD">Password (6+ characters)</option>
+        </select>
+        <label class="lbl">Enter PIN / Password</label>
+        <input id="setupSecret" type="password" class="inp" style="margin-bottom:10px;" placeholder="Enter PIN or password">
+        <label class="lbl">Confirm</label>
+        <input id="setupSecretConfirm" type="password" class="inp" style="margin-bottom:12px;" placeholder="Re-enter">
+        <button class="btn btn-primary" style="width:100%;" onclick="submitAuthSetup()">Create Owner Login</button>
+      </div>
+
+      <div id="authLoginPane" class="hidden">
+        <label class="lbl">Enter Owner PIN / Password</label>
+        <input id="loginSecret" type="password" class="inp" style="margin-bottom:12px;" placeholder="PIN or password" onkeydown="if(event.key==='Enter')submitAuthLogin()">
+        <button class="btn btn-primary" style="width:100%;" onclick="submitAuthLogin()">Unlock Register</button>
+      </div>
+      <div id="authError" style="color:var(--danger);font-size:0.84rem;margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- MAIN DESKTOP SHELL -->
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="/images/logo.png" alt="Logo">
+        <div>
+          <div class="brand-title" id="sbShopName">Minty Mobiles</div>
+          <div class="brand-sub">Phone Trading Register</div>
+        </div>
+      </div>
+
+      <div class="nav-section">Shop</div>
+      <button class="nav-btn active" data-view="view-home" onclick="showView('view-home')">
+        <span class="nav-btn-left">
+          <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Inventory
+        </span>
+      </button>
+      <button class="nav-btn" data-view="view-customer-billing" onclick="openCustomerBilling()">
+        <span class="nav-btn-left">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+          Customer Bill
+        </span>
+        <span class="nav-kbd">B</span>
+      </button>
+      <button class="nav-btn" data-view="view-new-deal" data-preset="Add Stock (Vendor)" onclick="openNewDeal('Add Stock (Vendor)')">
+        <span class="nav-btn-left">
+          <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          Add Stock
+        </span>
+        <span class="nav-kbd">N</span>
+      </button>
+      <button class="nav-btn" data-view="view-dealer" onclick="openDealerWorkspace('give')">
+        <span class="nav-btn-left">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          Give to Dealer
+        </span>
+      </button>
+
+      <div class="nav-section">Records</div>
+      <button class="nav-btn" data-view="view-people" onclick="showView('view-people')">
+        <span class="nav-btn-left">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          People &amp; Balances
+        </span>
+      </button>
+      <button class="nav-btn" data-view="view-stock" onclick="showView('view-stock')">
+        <span class="nav-btn-left">
+          <svg class="nav-icon" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+          Stock &amp; Audits
+        </span>
+      </button>
+      <button class="nav-btn" data-view="view-search" onclick="showView('view-search')">
+        <span class="nav-btn-left">
+          <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          Search
+        </span>
+        <span class="nav-kbd">/</span>
+      </button>
+
+      <div class="nav-section">System</div>
+      <button class="nav-btn" data-view="view-reports" onclick="showView('view-reports')">
+        <span class="nav-btn-left">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+          Reports
+        </span>
+      </button>
+      <button class="nav-btn" data-view="view-settings" onclick="showView('view-settings')">
+        <span class="nav-btn-left">
+          <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </span>
+      </button>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-sm" onclick="openGlossaryModal()">Glossary</button>
+        <button class="btn btn-sm" onclick="openShortcutsModal()">Shortcuts (?)</button>
+        <button class="btn btn-sm btn-full" onclick="logoutOwner()">Lock / Logout</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="quick-search-wrap">
+          <input id="globalQuickSearch" placeholder="Search IMEI, last 4–6 digits, model, contact, bill #..." onkeydown="if(event.key==='Enter')triggerGlobalSearch()">
+          <span class="kbd-hint">Ctrl+K</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="pendingScansPill" class="pill warn hidden" onclick="openPendingInboxModal()">
+            Pending Scans: <span id="pendingScansCount">0</span>
+          </button>
+          <button id="scannerSourcePill" class="pill connected" onclick="openSwitchScannerSourceModal()" title="Owner passcode required to switch between Phone Wireless &amp; Hardware Scanner Gun">
+            Source: Phone
+          </button>
+          <button id="scannerStatusPill" class="pill" onclick="openConnectScannerModal()">
+            <span class="dot"></span>
+            <span id="scannerStatusText">Connect Scanner</span>
+          </button>
+          <button class="pill" onclick="refreshCurrentView()" title="Refresh current view">↻</button>
+          <button class="pill connected" id="btnHideCosts" onclick="toggleHideCosts()" title="Switch between Owner Mode and Staff Mode (hides cost &amp; profit)">Mode: Owner</button>
+          <button class="pill" id="btnThemeToggle" onclick="toggleTheme()">Dark</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW: HOME (INVENTORY OVERVIEW) -->
+        <section id="view-home" class="view-pane">
+          <div class="page-head">
+            <div>
+              <h1>Inventory</h1>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-sm" onclick="openWhatsAppBroadcastModal()">WhatsApp Stock</button>
+              <button class="btn btn-sm btn-primary" onclick="openNewDeal('Add Stock (Vendor)')">+ Add Stock</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Phones In Stock</div>
+              <div class="kpi-val" id="homeInStock">0</div>
+              <div class="kpi-sub cost-sensitive" id="homeInStockVal">Cost: ₹0</div>
+              <div class="kpi-sub" id="homeIncompleteSub">Drafts: 0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">With Dealer Partner</div>
+              <div class="kpi-val" id="homeWithDealer">0</div>
+              <div class="kpi-sub" id="homeDealerReceiveSub">From Dealers: ₹0</div>
+            </div>
+            <div class="kpi-card kpi-green">
+              <div class="kpi-label">Amount to Receive</div>
+              <div class="kpi-val" style="color:var(--accent);" id="homeReceive">₹0</div>
+              <div class="kpi-sub">Money others owe us</div>
+            </div>
+            <div class="kpi-card kpi-amber">
+              <div class="kpi-label">Amount to Pay</div>
+              <div class="kpi-val" style="color:var(--warn);" id="homePay">₹0</div>
+              <div class="kpi-sub">Money we owe others</div>
+            </div>
+            <div class="kpi-card kpi-blue">
+              <div class="kpi-label">Today's Deals &amp; Cash</div>
+              <div class="kpi-val" id="homeTodayDeals">0</div>
+              <div class="kpi-sub" id="homeTodayCash">In: ₹0 · Out: ₹0</div>
+            </div>
+          </div>
+
+          <!-- LIVE INVENTORY LIST ON HOME -->
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-head">
+              <div class="toolbar-group">
+                <h3 class="card-title">Stock List</h3>
+                <div class="seg-bar">
+                  <button class="btn btn-sm btn-primary" id="homeInvBtnInStock" onclick="loadHomeInventory('In Stock')">In Stock</button>
+                  <button class="btn btn-sm" id="homeInvBtnDealer" onclick="loadHomeInventory('With Dealer Partner')">With Dealer</button>
+                  <button class="btn btn-sm" id="homeInvBtnAll" onclick="loadHomeInventory('ALL')">All</button>
+                </div>
+              </div>
+              <div class="toolbar-group">
+                <input id="homeInvSearch" class="inp mono" style="width:230px;" placeholder="Filter model, IMEI..." oninput="filterHomeInventory()">
+              </div>
+            </div>
+            <div id="homeBrandChips" class="brand-chip-row" style="margin-bottom:10px;"></div>
+            <div class="table-wrap" style="max-height:380px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Model &amp; Specs</th>
+                    <th>IMEI / Code</th>
+                    <th>Status</th>
+                    <th>Holder</th>
+                    <th class="num">Price / Cost</th>
+                  </tr>
+                </thead>
+                <tbody id="homeInventoryBody">
+                  <tr><td colspan="5" class="muted">Loading inventory...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <h3 class="card-title">Top Balances</h3>
+              </div>
+              <div id="homeTopBalances" class="muted">Loading...</div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h3 class="card-title">Recent Activity</h3>
+              </div>
+              <div id="homeRecentActivity" class="muted">Loading...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: DEDICATED CUSTOMER BILLING -->
+        <section id="view-customer-billing" class="view-pane hidden">
+          <div class="page-head">
+            <div>
+              <h1>Customer Bill</h1>
+              <div class="page-sub">Sell from In Stock or create a combined Exchange bill.</div>
+            </div>
+            <div class="page-actions">
+              <div class="seg-bar">
+                <button class="btn btn-sm btn-primary" onclick="openCustomerBilling()">Sell / Exchange</button>
+                <button class="btn btn-sm" onclick="openNewDeal('Buy from Customer')">Buy Phone</button>
+                <button class="btn btn-sm" onclick="openNewDeal('Customer Return')">Return</button>
+                <button class="btn btn-sm" onclick="openNewDeal('Receive Payment')">Receive Payment</button>
+              </div>
+              <input id="cbDate" type="date" class="inp" style="width:146px;">
+              <button class="btn btn-sm" id="cbBtnScannerMode" onclick="toggleCustomerBillingScannerSession()">Use Phone Scanner</button>
+            </div>
+          </div>
+
+          <div class="pos-layout">
+            <!-- LEFT: CUSTOMER + IN-STOCK PICKER -->
+            <div style="display:flex;flex-direction:column;gap:14px;min-width:0;">
+              <div class="card">
+                <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+                  <div style="flex:1;min-width:220px;">
+                    <label class="lbl">1. Customer</label>
+                    <select id="cbContactSelect" class="inp" onchange="onCbContactChanged()"></select>
+                  </div>
+                  <button class="btn btn-soft" type="button" onclick="toggleCbInlineCustomerBox()">+ New Customer</button>
+                  <div id="cbContactBalanceBadge" class="muted" style="font-size:0.83rem;padding-bottom:6px;"></div>
+                </div>
+
+                <div id="cbInlineCustomerBox" class="inline-create-box hidden">
+                  <div class="inline-create-head">
+                    <strong style="font-size:0.88rem;color:var(--accent-text);">Add Customer Details</strong>
+                    <button class="btn btn-sm" type="button" onclick="toggleCbInlineCustomerBox(false)">Cancel</button>
+                  </div>
+                  <div class="form-grid" style="margin-bottom:10px;">
+                    <div><label class="lbl">Customer Name *</label><input id="cbInlineName" class="inp" placeholder="e.g. Amit Sharma" oninput="checkCbInlineDup()"></div>
+                    <div><label class="lbl">Phone Number</label><input id="cbInlinePhone" class="inp" placeholder="10-digit mobile" oninput="checkCbInlineDup()"></div>
+                    <div><label class="lbl">City</label><input id="cbInlineCity" class="inp" placeholder="e.g. Mumbai"></div>
+                    <div><label class="lbl">Address / Notes</label><input id="cbInlineAddr" class="inp" placeholder="Optional address"></div>
+                  </div>
+                  <div id="cbInlineDupWarn" class="hidden" style="padding:7px 10px;border-radius:8px;background:var(--warn-soft);margin-bottom:8px;font-size:0.8rem;"></div>
+                  <div style="display:flex;justify-content:flex-end;gap:8px;align-items:center;">
+                    <span class="muted" style="font-size:0.78rem;">Auto-saves with this bill, or click Save &amp; Select.</span>
+                    <button class="btn btn-sm btn-primary" type="button" onclick="saveCbInlineCustomerNow()">Save &amp; Select</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h3 class="card-title">2. Pick From In Stock (Model or IMEI Scan)</h3>
+                  <button class="btn btn-sm" onclick="loadCustomerBillingStock()">Refresh Stock</button>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                  <div style="min-width:170px;flex:1;">
+                    <label class="lbl">Model</label>
+                    <select id="cbModelFilter" class="inp" onchange="filterCustomerBillingStock()">
+                      <option value="">All In Stock Models</option>
+                    </select>
+                  </div>
+                  <div style="min-width:210px;flex:2;">
+                    <label class="lbl">Search / Scan IMEI or Model</label>
+                    <input id="cbStockSearch" class="inp mono" placeholder="Model (iPhone 13) or 15-digit / last 4-6 IMEI & Enter..." oninput="filterCustomerBillingStock()" onkeydown="if(event.key==='Enter')selectCbFirstOrExactMatch()">
+                  </div>
+                </div>
+
+                <div class="table-wrap" style="max-height:430px;">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Model &amp; Specs</th>
+                        <th>IMEI / Code</th>
+                        <th>Vendor</th>
+                        <th>Tag Price</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody id="cbAvailableBody">
+                      <tr><td colspan="5" class="muted">Loading In Stock phones...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT: STICKY ACTIVE BILL / CART DRAWER -->
+            <div class="pos-cart">
+              <div class="card" style="border-color:var(--accent);">
+                <div class="card-head">
+                  <h3 class="card-title">3. Active Bill (<span id="cbSelectedCount">0</span>)</h3>
+                  <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;cursor:pointer;font-weight:600;color:var(--accent-text);">
+                    <input type="checkbox" id="cbToggleTradeIn" onchange="toggleCbTradeInSection()"> + Exchange Phone In
+                  </label>
+                </div>
+                <div id="cbSelectedEmpty" class="muted" style="padding:8px 0;">Select phones on the left or scan IMEI to add to bill.</div>
+                <div id="cbSelectedTableWrap" class="hidden" style="max-height:290px;overflow-y:auto;margin-bottom:10px;">
+                  <div id="cbSelectedBody"></div>
+                </div>
+
+                <!-- OPTIONAL TRADE-IN PHONE IN -->
+                <div id="cbTradeInBox" class="hidden" style="margin-top:10px;padding-top:12px;border-top:1px dashed var(--border);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                    <strong style="font-size:0.86rem;">Exchange / Trade-In Phone In (Customer Gives Us)</strong>
+                    <span class="badge badge-green">Auto-added to In Stock</span>
+                  </div>
+                  <div class="form-grid" style="margin-bottom:8px;">
+                    <div><label class="lbl">IMEI 1 *</label><input id="cbInImei1" class="inp mono" maxlength="15" placeholder="15-digit IMEI" oninput="onCbInImeiInput()"><div id="cbInImeiStatus" class="muted" style="font-size:0.74rem;margin-top:2px;"></div></div>
+                    <div><label class="lbl">IMEI 2</label><input id="cbInImei2" class="inp mono" maxlength="15" placeholder="Optional"></div>
+                    <div><label class="lbl">Brand *</label><input id="cbInBrand" class="inp" list="brandSuggestions" placeholder="Apple, Samsung..."></div>
+                    <div><label class="lbl">Model *</label><input id="cbInModel" class="inp" list="modelSuggestions" placeholder="iPhone 13..."></div>
+                    <div><label class="lbl">Storage</label><input id="cbInStorage" class="inp" placeholder="e.g. 128GB"></div>
+                    <div><label class="lbl">Colour</label><input id="cbInColor" class="inp" placeholder="e.g. Black"></div>
+                    <div><label class="lbl">Condition</label><select id="cbInCondition" class="inp"><option value="Good">Good</option><option value="Like New">Like New</option><option value="Fair">Fair</option><option value="Faulty">Faulty</option></select></div>
+                    <div><label class="lbl">Trade-In Value (₹) *</label><input id="cbInPrice" type="number" class="inp" min="0" step="1" placeholder="0" oninput="updateCbSummary()"></div>
+                    <div><label class="lbl">Resale / Expected Price (₹)</label><input id="cbInExpected" type="number" class="inp" min="0" step="1" placeholder="For stock tag"></div>
+                    <div><label class="lbl">Battery %</label><input id="cbInBattery" type="number" class="inp" min="1" max="100" placeholder="e.g. 88"></div>
+                    <div><label class="lbl">Lock Status</label><input id="cbInLock" class="inp" placeholder="iCloud / FRP Off"></div>
+                    <div><label class="lbl">Notes / Accessories</label><input id="cbInNotes" class="inp" placeholder="Box, charger, scratches..."></div>
+                  </div>
+                  <button class="btn btn-sm btn-soft" type="button" onclick="addCbTradeInFromForm()" style="margin-bottom:8px;">+ Add Trade-In Phone to Bill</button>
+                  <div id="cbTradeInList"></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h3 class="card-title">4. Payment &amp; Generate Bill</h3>
+                </div>
+                <div class="form-grid" style="margin-bottom:12px;">
+                  <div>
+                    <label class="lbl">Direction</label>
+                    <select id="cbMoneyDir" class="inp" onchange="updateCbSummary()">
+                      <option value="IN">Customer pays me</option>
+                      <option value="OUT">I pay customer (Exchange)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="lbl">Paid / Received (₹)</label>
+                    <div style="display:flex;gap:6px;">
+                      <input id="cbMoneyAmount" type="number" class="inp" min="0" step="1" value="0" oninput="cbMoneyTouched=true;updateCbSummary()">
+                      <button class="btn btn-sm" type="button" onclick="fillCbFullPayment()" title="Settle full net amount">Full</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="lbl">Mode</label>
+                    <select id="cbPayMode" class="inp">
+                      <option value="Cash">Cash</option>
+                      <option value="UPI">UPI</option>
+                      <option value="Bank">Bank</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="lbl">Round off / Extra Disc (₹)</label>
+                    <input id="cbBillDiscount" type="number" class="inp" min="0" step="1" value="0" oninput="updateCbSummary()">
+                  </div>
+                  <div style="grid-column:1 / -1;">
+                    <label class="lbl">Reference / Note</label>
+                    <input id="cbRefNote" class="inp" placeholder="UTR / Warranty Note">
+                  </div>
+                </div>
+
+                <div class="summary-strip" style="flex-direction:column;align-items:stretch;">
+                  <div class="summary-metrics">
+                    <div>List: <strong id="cbSumList">₹0</strong></div>
+                    <div>Disc: <strong id="cbSumDisc" style="color:var(--warn);">₹0</strong></div>
+                    <div>Phones Out: <strong id="cbSumOut">₹0</strong></div>
+                    <div id="cbSumInWrap" class="hidden">Trade-In: <strong id="cbSumIn">₹0</strong></div>
+                    <div>Net: <strong id="cbSumNet">₹0</strong></div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <strong id="cbSumRemainingWords" style="color:var(--accent);font-size:0.9rem;">Settled</strong>
+                    <div style="display:flex;gap:8px;">
+                      <button class="btn btn-sm" onclick="resetCustomerBilling()">Clear</button>
+                      <button class="btn btn-primary" onclick="saveCustomerBill()">Generate Bill (Ctrl+Enter)</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ADD STOCK / DEALER / PAYMENTS & RETURNS -->
+        <section id="view-new-deal" class="view-pane hidden">
+          <div class="page-head">
+            <div>
+              <h1 id="ndTitle">Add Stock</h1>
+              <div class="page-sub" id="ndSubtitle">Add incoming phones with optional or instant new Vendor details.</div>
+              <select id="ndPresetSelect" class="inp hidden" onchange="openNewDeal(this.value)">
+                <option value="Add Stock (Vendor)">Add Stock (Vendor)</option>
+                <option value="Buy from Customer">Buy from Customer</option>
+                <option value="Customer Bill">Customer Bill (Sale)</option>
+                <option value="Exchange">Exchange (Out + In)</option>
+                <option value="Give to Dealer Partner">Give to Dealer Partner</option>
+                <option value="Dealer Partner Confirms Sale">Dealer Partner Confirms Sale</option>
+                <option value="Dealer Partner Returns">Dealer Partner Returns</option>
+                <option value="Customer Return">Customer Return</option>
+                <option value="Return to Vendor">Return to Vendor</option>
+                <option value="Receive Payment">Receive Payment</option>
+                <option value="Make Payment">Make Payment</option>
+              </select>
+            </div>
+
+            <div class="page-actions">
+              <div id="ndSideToggleWrap" class="seg-bar hidden">
+                <button id="btnSideOut" class="btn btn-sm" onclick="setDealScanSide('OUT')">Phones Out</button>
+                <button id="btnSideIn" class="btn btn-sm btn-primary" onclick="setDealScanSide('IN')">Phones In</button>
+              </div>
+              <button class="btn btn-sm btn-primary" id="btnToggleDealSession" onclick="toggleDealScannerSession()">Start Phone Scanner</button>
+            </div>
+          </div>
+
+          <!-- CONTEXTUAL SUB-TABS (Dealer modes OR Payments/Returns modes; hidden on Add Stock) -->
+          <div id="ndContextToolbar" class="toolbar hidden">
+            <div id="ndDealerTabs" class="seg-bar hidden">
+              <button class="btn btn-sm" data-preset="Give to Dealer Partner" onclick="openNewDeal('Give to Dealer Partner')">Give to Dealer</button>
+              <button class="btn btn-sm" data-preset="Dealer Partner Confirms Sale" onclick="openNewDeal('Dealer Partner Confirms Sale')">Confirm Dealer Sale</button>
+              <button class="btn btn-sm" data-preset="Dealer Partner Returns" onclick="openNewDeal('Dealer Partner Returns')">Dealer Return to Shop</button>
+            </div>
+            <div id="ndOtherTabs" class="seg-bar hidden">
+              <button class="btn btn-sm" data-preset="Receive Payment" onclick="openNewDeal('Receive Payment')">Receive Payment</button>
+              <button class="btn btn-sm" data-preset="Make Payment" onclick="openNewDeal('Make Payment')">Pay Vendor / Party</button>
+              <button class="btn btn-sm" data-preset="Buy from Customer" onclick="openNewDeal('Buy from Customer')">Buy from Customer</button>
+              <button class="btn btn-sm" data-preset="Customer Return" onclick="openNewDeal('Customer Return')">Customer Return</button>
+              <button class="btn btn-sm" data-preset="Return to Vendor" onclick="openNewDeal('Return to Vendor')">Return to Vendor</button>
+            </div>
+          </div>
+
+          <!-- 1. WHO (DYNAMIC VENDOR / DEALER / CONTACT) -->
+          <div class="card" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+              <div style="flex:1;min-width:260px;">
+                <label class="lbl" id="ndWhoLabel">1. Vendor Details (optional — or add new vendor instantly)</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <select id="ndContactSelect" class="inp" style="flex:1;min-width:210px;" onchange="onDealContactChanged()"></select>
+                  <button id="ndBtnInlineNew" class="btn btn-soft" type="button" onclick="toggleInlineContactBox()">+ New Vendor</button>
+                </div>
+              </div>
+              <div style="min-width:155px;">
+                <label class="lbl">Date</label>
+                <input id="ndDate" type="date" class="inp">
+              </div>
+              <div id="ndContactBalanceBadge" class="muted" style="font-size:0.84rem;min-width:200px;padding-bottom:6px;"></div>
+            </div>
+
+            <!-- INLINE INSTANT CONTACT / VENDOR CREATION PANEL -->
+            <div id="ndInlineContactBox" class="inline-create-box hidden">
+              <div class="inline-create-head">
+                <strong id="ndInlineTitle" style="font-size:0.88rem;color:var(--accent-text);">Add New Vendor Instantly</strong>
+                <button class="btn btn-sm" type="button" onclick="toggleInlineContactBox(false)">Cancel</button>
+              </div>
+              <div class="form-grid" style="margin-bottom:10px;">
+                <div><label class="lbl" id="ndInlineNameLbl">Vendor Name *</label><input id="ndInlineName" class="inp" placeholder="e.g. Rajesh Telecom" oninput="checkInlineDupContact()"></div>
+                <div><label class="lbl">Phone Number</label><input id="ndInlinePhone" class="inp" placeholder="10-digit mobile" oninput="checkInlineDupContact()"></div>
+                <div><label class="lbl">City / Market</label><input id="ndInlineCity" class="inp" placeholder="e.g. Mumbai"></div>
+                <div><label class="lbl">Address / Notes</label><input id="ndInlineNotes" class="inp" placeholder="Shop no. / GST / notes"></div>
+              </div>
+              <div id="ndInlineDupWarn" class="hidden" style="padding:7px 10px;border-radius:8px;background:var(--warn-soft);margin-bottom:8px;font-size:0.8rem;"></div>
+              <div style="display:flex;justify-content:flex-end;gap:8px;align-items:center;">
+                <span class="muted" style="font-size:0.78rem;">Saves automatically with this deal, or click Save Vendor Now.</span>
+                <button class="btn btn-sm btn-primary" type="button" onclick="saveInlineContactNow()">Save &amp; Select</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="ndSplitWrap" class="split-view" style="margin-bottom:14px;">
+            <!-- 2. PHONES OUT -->
+            <div class="card" id="ndOutCard">
+              <div class="card-head">
+                <h3 class="card-title" id="ndOutTitle">2. PHONES OUT <span class="muted" style="font-size:0.8rem;font-weight:500;">(Leaves shop)</span></h3>
+              </div>
+              <div style="display:flex;gap:8px;margin-bottom:10px;">
+                <input id="ndOutSearch" class="inp mono" placeholder="Scan IMEI or type last 4–6 digits / model..." oninput="filterNdOutPicker()" onkeydown="if(event.key==='Enter'){event.preventDefault();addPhoneOutFromInput();}">
+                <button class="btn btn-primary" onclick="addPhoneOutFromInput()">Add Out</button>
+              </div>
+
+              <!-- QUICK PICKER FOR DEALER / VENDOR RETURN -->
+              <div id="ndOutPickerWrap" class="hidden" style="margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <span class="lbl" id="ndOutPickerLabel" style="margin:0;">Tap a phone to add:</span>
+                  <button class="btn btn-sm" type="button" onclick="loadNdOutPicker()">Refresh</button>
+                </div>
+                <div class="table-wrap" style="max-height:220px;">
+                  <table>
+                    <thead><tr><th>Model</th><th>IMEI / Code</th><th>Holder / Price</th><th></th></tr></thead>
+                    <tbody id="ndOutPickerBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="table-wrap" style="max-height:240px;">
+                <table>
+                  <thead><tr><th>Phone / IMEI</th><th>Price (₹)</th><th></th></tr></thead>
+                  <tbody id="ndOutBody"><tr><td colspan="3" class="muted">No Phones Out added.</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 3. PHONES IN -->
+            <div class="card" id="ndInCard">
+              <div class="card-head">
+                <h3 class="card-title" id="ndInTitle">2. Phone Details <span class="muted" style="font-size:0.8rem;font-weight:500;">(Comes to shop)</span></h3>
+              </div>
+              <div style="display:flex;gap:8px;margin-bottom:6px;">
+                <input id="ndInImei1" class="inp mono" maxlength="15" placeholder="Scan or enter 15-digit IMEI (optional on Add Stock)..." oninput="onDealInImeiInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();addPhoneInFromForm();}">
+                <button class="btn btn-primary" onclick="addPhoneInFromForm()">+ Add to List</button>
+              </div>
+              <div id="ndInImeiStatus" class="muted" style="font-size:0.78rem;margin-bottom:10px;">Leave IMEI blank to save as draft ("Details missing").</div>
+
+              <!-- QUICK PICKER FOR DEALER RETURNS -->
+              <div id="ndInPickerWrap" class="hidden" style="margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <span class="lbl" style="margin:0;">Phones currently With Dealer (tap to return):</span>
+                  <button class="btn btn-sm" type="button" onclick="loadNdInDealerPicker()">Refresh</button>
+                </div>
+                <div class="table-wrap" style="max-height:200px;">
+                  <table>
+                    <thead><tr><th>Model</th><th>IMEI</th><th>Dealer</th><th></th></tr></thead>
+                    <tbody id="ndInPickerBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="form-grid" style="margin-bottom:10px;">
+                <div><label class="lbl">Brand</label><input id="ndInBrand" class="inp" list="brandSuggestions" placeholder="Apple, Samsung..."></div>
+                <div><label class="lbl">Model</label><input id="ndInModel" class="inp" list="modelSuggestions" placeholder="iPhone 15..."></div>
+                <div><label class="lbl">Storage</label><input id="ndInStorage" class="inp" placeholder="128GB"></div>
+                <div><label class="lbl">Colour</label><input id="ndInColor" class="inp" placeholder="Black"></div>
+                <div>
+                  <label class="lbl">Condition</label>
+                  <select id="ndInCondition" class="inp">
+                    <option value="">(Optional)</option>
+                    <option value="New">New</option>
+                    <option value="Like New">Like New</option>
+                    <option value="Good">Good</option>
+                    <option value="Fair">Fair</option>
+                    <option value="Faulty">Faulty</option>
+                  </select>
+                </div>
+                <div><label class="lbl" id="ndInPriceLabel">Purchase Cost (₹, optional)</label><input id="ndInPrice" type="number" class="inp" placeholder="0"></div>
+                <div><label class="lbl">Selling Price (₹, optional)</label><input id="ndInExpected" type="number" class="inp" placeholder="0"></div>
+              </div>
+
+              <details style="margin-bottom:10px;">
+                <summary class="muted" style="cursor:pointer;font-size:0.82rem;">More details (IMEI 2, Battery %, Lock status, Accessories, Notes)</summary>
+                <div class="form-grid" style="margin-top:8px;">
+                  <div><label class="lbl">IMEI 2</label><input id="ndInImei2" class="inp mono" maxlength="15"></div>
+                  <div><label class="lbl">Battery Health %</label><input id="ndInBattery" type="number" class="inp"></div>
+                  <div><label class="lbl">Grade</label><input id="ndInGrade" class="inp" placeholder="A / B / C"></div>
+                  <div><label class="lbl">Lock Status</label><input id="ndInLock" class="inp" placeholder="Unlocked / iCloud Off"></div>
+                  <div><label class="lbl">Accessories</label><input id="ndInAcc" class="inp" placeholder="Box, Cable"></div>
+                  <div style="grid-column:1 / -1;"><label class="lbl">Known Defects / Notes</label><input id="ndInNotes" class="inp"></div>
+                </div>
+              </details>
+
+              <div class="table-wrap" style="max-height:200px;">
+                <table>
+                  <thead><tr><th>Phone / IMEI</th><th>Condition</th><th>Price (₹)</th><th></th></tr></thead>
+                  <tbody id="ndInBody"><tr><td colspan="4" class="muted">No Phones In added.</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. MONEY & 5. SAVE -->
+          <div class="card">
+            <div id="ndVendorSkipPayWrap" class="hidden" style="margin-bottom:10px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span class="muted" style="font-size:0.83rem;">Vendor already paid earlier — purchase cost is saved for profit tracking only (no payment/balance tracked).</span>
+              <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;cursor:pointer;font-weight:600;">
+                <input type="checkbox" id="ndTrackVendorPayment" onchange="toggleVendorPaymentFields()"> Track credit / payment to Vendor
+              </label>
+            </div>
+            <div class="form-grid" id="ndMoneyFieldsGrid" style="margin-bottom:12px;">
+              <div>
+                <label class="lbl" id="ndMoneyLabel">Money Paid / Received Now (₹)</label>
+                <input id="ndMoneyAmount" type="number" class="inp" value="0" oninput="updateDealLiveSummary()">
+              </div>
+              <div>
+                <label class="lbl">Money Direction</label>
+                <select id="ndMoneyDir" class="inp" onchange="updateDealLiveSummary()">
+                  <option value="IN">Money Received (IN)</option>
+                  <option value="OUT">Money Paid (OUT)</option>
+                </select>
+              </div>
+              <div id="ndAccountTypeWrap" class="hidden">
+                <label class="lbl">Which Account?</label>
+                <select id="ndAccountType" class="inp">
+                  <option value="">Auto</option>
+                  <option value="Amount to Receive">Amount to Receive (Customer / Dealer Partner)</option>
+                  <option value="Amount to Pay">Amount to Pay (Vendor / Trade-in)</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl">Mode</label>
+                <select id="ndPayMode" class="inp">
+                  <option value="Cash">Cash</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Bank">Bank</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl">Reference / Note</label>
+                <input id="ndRefNote" class="inp" placeholder="UTR / Notes">
+              </div>
+            </div>
+
+            <div class="summary-strip">
+              <div class="summary-metrics">
+                <div>Phones Out: <strong id="ndSumOut">₹0</strong></div>
+                <div>Phones In: <strong id="ndSumIn">₹0</strong></div>
+                <div>Net: <strong id="ndSumNet">₹0</strong></div>
+                <div>Status: <strong id="ndSumRemainingWords" style="color:var(--accent);">Settled</strong></div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn" onclick="resetNewDealItems()">Clear</button>
+                <button class="btn btn-primary" id="ndSaveBtn" onclick="saveNewDeal()">Save Deal (Ctrl+Enter)</button>
+              </div>
+            </div>
+          </div>
+
+          <datalist id="brandSuggestions"><option value="Apple"><option value="Samsung"><option value="OnePlus"><option value="Google"><option value="Xiaomi"><option value="Vivo"><option value="Nothing"></datalist>
+          <datalist id="modelSuggestions"></datalist>
+        </section>
+
+        <!-- VIEW: DEALER WORKSPACE (MASTER-DETAIL) -->
+        <section id="view-dealer" class="view-pane hidden">
+          <div class="page-head">
+            <div>
+              <h1>Dealers</h1>
+              <div class="page-sub">Tap a dealer on the left to see all details, give stock, mark sold/returned, record payments, and track history.</div>
+            </div>
+            <div class="page-actions">
+              <input id="dlDate" type="date" class="inp" style="width:146px;">
+              <button class="btn btn-primary" type="button" onclick="toggleDlInlineBox()">+ New Dealer</button>
+            </div>
+          </div>
+
+          <div id="dlInlineBox" class="inline-create-box hidden" style="margin-top:0;margin-bottom:14px;">
+            <div class="inline-create-head">
+              <strong style="font-size:0.88rem;color:var(--accent-text);">Add New Dealer Partner</strong>
+              <button class="btn btn-sm" type="button" onclick="toggleDlInlineBox(false)">Cancel</button>
+            </div>
+            <div class="form-grid" style="margin-bottom:10px;">
+              <div><label class="lbl">Dealer Name *</label><input id="dlInlineName" class="inp" placeholder="e.g. Metro Mobiles"></div>
+              <div><label class="lbl">Phone Number</label><input id="dlInlinePhone" class="inp" placeholder="10-digit mobile"></div>
+              <div><label class="lbl">City</label><input id="dlInlineCity" class="inp" placeholder="e.g. Mumbai"></div>
+              <div><label class="lbl">Address / Notes</label><input id="dlInlineAddr" class="inp" placeholder="Optional"></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button class="btn btn-sm btn-primary" type="button" onclick="saveDlInlineNow()">Save &amp; Select</button>
+            </div>
+          </div>
+
+          <div class="split-view" style="grid-template-columns:minmax(270px, 0.72fr) minmax(0, 1.28fr);">
+            <!-- LEFT: DEALER LIST -->
+            <div class="card" style="padding:12px;">
+              <div style="display:flex;gap:8px;margin-bottom:10px;">
+                <input id="dlListSearch" class="inp" placeholder="Search dealer name or phone..." oninput="renderDealerMasterList()">
+                <button class="btn btn-sm" onclick="loadDealerWorkspaceData()">↻</button>
+              </div>
+              <div class="table-wrap" style="max-height:calc(100vh - 230px);">
+                <table>
+                  <thead><tr><th>Dealer</th><th class="num">Held</th><th class="num">Balance</th></tr></thead>
+                  <tbody id="dlMasterBody"><tr><td colspan="3" class="muted">Loading dealers...</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- RIGHT: SELECTED DEALER FULL MANAGEMENT & HISTORY -->
+            <div id="dlDetailPane" style="display:flex;flex-direction:column;gap:14px;min-width:0;">
+              <div class="card">
+                <div class="muted">Tap any dealer on the left (or click <strong>+ New Dealer</strong>) to view all details, held phones, give stock, mark sold/returned, and track full history.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: PEOPLE (CUSTOMERS, VENDORS, DEALER PARTNERS) -->
+        <section id="view-people" class="view-pane hidden">
+          <div class="page-head">
+            <div>
+              <h1>People &amp; Balances</h1>
+              <div class="page-sub">Customers, Vendors, and Dealer Partners with live ledger balances and held stock.</div>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-primary" onclick="openNewContactModal(false)">+ New Contact</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="seg-bar">
+              <button class="btn btn-sm btn-primary" data-role="ALL" onclick="setPeopleRoleFilter('ALL', this)">All</button>
+              <button class="btn btn-sm" data-role="Customer" onclick="setPeopleRoleFilter('Customer', this)">Customers</button>
+              <button class="btn btn-sm" data-role="Vendor" onclick="setPeopleRoleFilter('Vendor', this)">Vendors</button>
+              <button class="btn btn-sm" data-role="Dealer Partner" onclick="setPeopleRoleFilter('Dealer Partner', this)">Dealer Partners</button>
+            </div>
+            <div class="toolbar-group">
+              <input id="peopleSearchInput" class="inp" style="width:210px;" placeholder="Filter name or phone..." oninput="loadPeople()">
+              <label style="display:flex;align-items:center;gap:5px;font-size:0.82rem;cursor:pointer;"><input type="checkbox" id="chkPeoplePending" onchange="loadPeople()"> Only pending</label>
+            </div>
+          </div>
+
+          <div class="split-view">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Contact &amp; Roles</th><th class="num">With Dealer</th><th class="num">To Receive</th><th class="num">To Pay</th></tr></thead>
+                <tbody id="peopleTableBody"></tbody>
+              </table>
+            </div>
+            <div class="card detail-sticky" id="personDetailPane">
+              <div class="muted">Select a person or business on the left to view their roles, devices, bills, payments, returns, and balances.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: STOCK (INVENTORY + COMPLETE LATER + STOCK-TAKE) -->
+        <section id="view-stock" class="view-pane hidden">
+          <div class="page-head">
+            <div>
+              <h1>Stock &amp; Audits</h1>
+              <div class="page-sub">Filter by status, complete draft phones, run stock-take audits, or export CSV.</div>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-sm" onclick="loadStockList(currentStockFilter)">Refresh</button>
+              <button class="btn btn-sm" onclick="openStockTakeModal()">Stock-Take Audit</button>
+              <a class="btn btn-sm" href="/api/export/stock.csv">Export CSV</a>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="seg-bar">
+              <button class="btn btn-sm btn-primary" onclick="loadStockList('In Stock')">In Stock</button>
+              <button class="btn btn-sm" onclick="loadStockList('With Dealer Partner')">With Dealer</button>
+              <button class="btn btn-sm" onclick="loadStockList('Sold')">Sold</button>
+              <button class="btn btn-sm" onclick="loadStockList('Defective')">Defective</button>
+              <button class="btn btn-sm" onclick="loadStockList('Returned to Vendor')">Returned</button>
+              <button class="btn btn-sm" onclick="loadStockList('INCOMPLETE')">Drafts</button>
+            </div>
+          </div>
+
+          <div class="split-view">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>IMEI / Code</th><th>Phone</th><th>Status</th><th>Holder / Vendor</th><th class="num">Cost / Expected</th></tr></thead>
+                <tbody id="stockTableBody"></tbody>
+              </table>
+            </div>
+            <div class="card detail-sticky" id="stockDetailPane">
+              <div class="muted">Click any phone to view/complete details, history, Quality Card, Trace Dossier, or WhatsApp share.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SEARCH -->
+        <section id="view-search" class="view-pane hidden">
+          <div class="page-head">
+            <div>
+              <h1>Global Search</h1>
+              <div class="page-sub">Find any phone by IMEI, last 4–6 digits, model, contact, or bill number.</div>
+            </div>
+            <div class="page-actions">
+              <input id="searchMainInput" class="inp mono" style="width:320px;" placeholder="IMEI, last 4–6 digits, model, contact, bill #..." oninput="debouncedSearch()">
+              <button class="btn btn-primary" onclick="runSearch()">Search</button>
+            </div>
+          </div>
+          <div class="split-view">
+            <div style="display:flex;flex-direction:column;gap:12px;min-width:0;">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>IMEI / Code</th><th>Phone</th><th>Status</th><th>Holder</th><th>Price</th></tr></thead>
+                  <tbody id="searchDevicesBody"></tbody>
+                </table>
+              </div>
+              <div class="card" id="searchExtraPane"></div>
+            </div>
+            <div class="card detail-sticky" id="searchDetailPane">
+              <div class="muted">Select a phone or scan with your phone (with no deal open) to see its full journey.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: REPORTS (SALES & BUSINESS DASHBOARD) -->
+        <section id="view-reports" class="view-pane hidden">
+          <div class="page-head">
+            <div>
+              <h1>Sales &amp; Business Dashboard</h1>
+              <div class="page-sub">Revenue, profit margins, top brands, daily trend, and ageing insights.</div>
+            </div>
+            <div class="page-actions">
+              <div class="seg-bar" id="repPeriodBar">
+                <button class="btn btn-sm" data-period="today" onclick="setReportPeriod('today')">Today</button>
+                <button class="btn btn-sm" data-period="7d" onclick="setReportPeriod('7d')">7 Days</button>
+                <button class="btn btn-sm btn-primary" data-period="30d" onclick="setReportPeriod('30d')">30 Days</button>
+                <button class="btn btn-sm" data-period="all" onclick="setReportPeriod('all')">All Time</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="seg-bar">
+              <button class="btn btn-sm btn-primary" onclick="loadReport('overview')">Sales Dashboard</button>
+              <button class="btn btn-sm owner-only" onclick="loadReport('profit')">Profit Details</button>
+              <button class="btn btn-sm owner-only" onclick="loadReport('discounts')">Discounts</button>
+              <button class="btn btn-sm" onclick="loadReport('stock-age')">Stock Age</button>
+              <button class="btn btn-sm" onclick="loadReport('ageing')">Balances Ageing</button>
+              <button class="btn btn-sm" onclick="loadReport('returns')">Returns</button>
+            </div>
+          </div>
+
+          <div id="reportContainer">Loading Sales Dashboard...</div>
+        </section>
+
+        <!-- VIEW: SETTINGS -->
+        <section id="view-settings" class="view-pane hidden">
+          <div class="page-head">
+            <div>
+              <h1>Settings, Scanners &amp; Backups</h1>
+              <div class="page-sub">Shop details, security PIN, paired phone scanners, remote view, and WAL-safe backups.</div>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head"><h3 class="card-title">Shop Profile</h3></div>
+              <div class="form-grid" style="margin-bottom:12px;">
+                <div><label class="lbl">Shop Name</label><input id="setShopName" class="inp"></div>
+                <div><label class="lbl">Phone</label><input id="setShopPhone" class="inp"></div>
+                <div><label class="lbl">City</label><input id="setShopCity" class="inp"></div>
+                <div><label class="lbl">Bill Prefix</label><input id="setBillPrefix" class="inp" maxlength="6"></div>
+                <div style="grid-column:1 / -1;"><label class="lbl">Address</label><input id="setShopAddress" class="inp"></div>
+                <div><label class="lbl">Slow Stock Days</label><input id="setDeadDays" type="number" class="inp"></div>
+                <div><label class="lbl">Backup Keep Days</label><input id="setBackupDays" type="number" class="inp"></div>
+                <div><label class="lbl">Dealer Hold Alert (Days)</label><input id="setDealerHoldDays" type="number" class="inp" placeholder="15"></div>
+                <div><label class="lbl">Discount Alert % (0 = Off)</label><input id="setDiscountAlertPct" type="number" class="inp" min="0" max="100" placeholder="0"></div>
+              </div>
+              <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+
+              <hr class="divider">
+              <div class="card-head"><h3 class="card-title">Change Owner PIN / Password</h3></div>
+              <div class="form-grid" style="margin-bottom:12px;">
+                <div><label class="lbl">Current Secret</label><input id="chgCurSecret" type="password" class="inp"></div>
+                <div><label class="lbl">New Mode</label><select id="chgMode" class="inp"><option value="PIN">PIN</option><option value="PASSWORD">Password</option></select></div>
+                <div><label class="lbl">New PIN / Password</label><input id="chgNewSecret" type="password" class="inp"></div>
+              </div>
+              <button class="btn" onclick="changeOwnerSecret()">Update Login Secret</button>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3 class="card-title">Paired Scanners</h3>
+                <button class="btn btn-sm btn-primary" onclick="openConnectScannerModal()">+ Pair Phone</button>
+              </div>
+              <div id="settingsScannersList" class="muted" style="margin-bottom:12px;">No paired scanners.</div>
+
+              <hr class="divider">
+              <div class="card-head">
+                <h3 class="card-title">Owner Phone View (QR · PIN Locked)</h3>
+                <button class="btn btn-sm btn-primary" onclick="openRemoteOwnerModal()">Unlock with PIN</button>
+              </div>
+              <div id="settingsRemoteOwnerStatus" class="muted" style="margin-bottom:12px;">Locked — requires Owner PIN/Password to view or start.</div>
+
+              <hr class="divider">
+              <div class="card-head">
+                <h3 class="card-title">Database Backups (WAL-Safe)</h3>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm btn-danger owner-only" onclick="openClearMockDataModal()">Clear Mock Data</button>
+                  <button class="btn btn-sm btn-primary" onclick="triggerManualBackup()">Backup Now</button>
+                </div>
+              </div>
+              <div id="settingsBackupsList" class="muted">Loading backups...</div>
+
+              <hr class="divider">
+              <div class="card-head">
+                <h3 class="card-title">Export Data (CSV) &amp; Data Tools</h3>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" onclick="openCsvImportModal()">Import Stock CSV</button>
+                  <button class="btn btn-sm btn-primary" onclick="runDataHealthCheck()">Data Health Check</button>
+                </div>
+              </div>
+              <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;">
+                <a class="btn btn-sm" href="/api/export/stock.csv">Export Stock CSV</a>
+                <a class="btn btn-sm" href="/api/export/contacts.csv">Export Contacts CSV</a>
+                <a class="btn btn-sm" href="/api/export/bills.csv">Export Bills CSV</a>
+                <a class="btn btn-sm" href="/api/export/payments.csv">Export Payments CSV</a>
+                <a class="btn btn-sm" href="/api/export/ledger.csv">Export Ledger CSV</a>
+                <a class="btn btn-sm" href="/api/export/returns.csv">Export Returns CSV</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div id="modalOverlay" class="modal-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal-card" id="modalCardBody"></div>
+  </div>
+  <div id="toastBox" class="toast-box"></div>
+
+  <script src="/vendor/qrcode.js"></script>
+  <script src="/vendor/html2pdf.bundle.min.js"></script>
+  <script src="/js/imei-client.js"></script>
+  <script src="/js/desktop-app.js"></script>
+</body>
+</html>

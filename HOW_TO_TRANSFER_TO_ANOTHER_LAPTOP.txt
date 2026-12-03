@@ -1,0 +1,61 @@
+﻿========================================================================================
+||                    ॥ सतनाम वाहेगुरु ॥                                              ||
+||             MINTY MOBILES - STANDALONE SOFTWARE PACKAGE                            ||
+||                     LIFETIME OFFLINE SOLUTION                                      ||
+========================================================================================
+
+Dear Bhanu,
+
+Minty Mobiles is now packaged as a 100% TRUE STANDALONE WINDOWS SOFTWARE (.exe).
+- NO browser tabs
+- NO URL address bars
+- NO port numbers (localhost)
+- NO internet required
+- Runs completely offline for a lifetime
+
+----------------------------------------------------------------------------------------
+1. HOW TO OPEN ON THIS LAPTOP:
+----------------------------------------------------------------------------------------
+👉 Simply double-click the "Minty Mobiles" gold logo icon directly on your Desktop!
+👉 OR go to: D:\Minty Mobiles\release\Minty Mobiles-win32-x64\Minty Mobiles.exe
+
+When it opens, a full-screen, native application window launches instantly with:
+- Sacred Blessing: ॥ सतनाम वाहेगुरु ॥
+- Your Custom Gold & Black Logo
+- Live Real-Time Clock & Date
+- 15-Digit Full IMEI Tracking
+- POS Counter Billing (Dual: GST Tax Invoice & Commercial Bill of Sale with 5 No-Return terms)
+- Certified Quality Inspection Cards
+- WhatsApp Stock Broadcaster
+- Police Verification / Trace Dossier
+- Master Sales Ledger with photo proofs
+
+----------------------------------------------------------------------------------------
+2. HOW TO TRANSFER TO ANOTHER LAPTOP (PEN DRIVE METHOD):
+----------------------------------------------------------------------------------------
+You DO NOT need to install Node.js, npm, or any coding tools on the new laptop.
+
+Step 1: Plug a USB Pen Drive into this laptop.
+Step 2: Copy this entire folder:
+        D:\Minty Mobiles\release\Minty Mobiles-win32-x64
+Step 3: Paste it on the new laptop (e.g. in D:\Minty Mobiles or C:\Minty Mobiles).
+Step 4: Inside that folder on the new laptop, right-click "Minty Mobiles.exe" 
+        -> Send to -> Desktop (create shortcut).
+Step 5: Double-click "Minty Mobiles.exe" and start billing immediately!
+
+All your phone stock, customer records, supplier details, invoices, and photo 
+inspections are stored inside the database and travel with the folder automatically!
+
+----------------------------------------------------------------------------------------
+3. DAILY DATABASE BACKUP (ONE-CLICK):
+----------------------------------------------------------------------------------------
+A backup script is included at:
+        D:\Minty Mobiles\backup_database.bat
+Double-clicking this file automatically creates a timestamped snapshot of your inventory
+database in D:\Minty Mobiles\backups\ in under 1 second.
+
+----------------------------------------------------------------------------------------
+Assistance & Custom Feature Development:
+Developed with precision by Bhanu S
+Dedicated Phone: 9970830989
+========================================================================================
